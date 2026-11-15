@@ -16,14 +16,14 @@ dikerjakan, sudah ada jejak diskusi & keputusannya di sini.
 1. **Proteksi sandi situs** (Netlify Pro berbayar atau alternatif gratis: Cloudflare Access / Edge Function sandi). Sampai diputuskan,
    PIN hanya pelindung tampilan dan token Apps Script di `sync.js` dapat dibaca publik; PIN cadangan di `akses.js` sebaiknya diganti.
 2. **Kapasitas penyimpanan browser** (±5 MB, diperkirakan penuh ±6 bulan): rutin Cadangkan; opsi pengarsipan otomatis / pindah ke IndexedDB.
-3. Temuan T1-T7 dan A1-A2 (bagian "Inventaris temuan audit" di bawah): menunggu perintah; T1-T7 SELESAI 11 Nov; tersisa A1 dan A2.
+3. Temuan T1-T7 dan A1-A2 (bagian "Inventaris temuan audit" di bawah): menunggu perintah; T1-T7 dan A1-A2 SELESAI (15 Nov).
 4. Usulan masukan lain dari audit belum dikerjakan (simpan draft otomatis, salin laporan sebelumnya di Fasilitas, Rencana Cuti,
    rentang Rekap awal bulan, pengingat Cadangkan, tombol salin/kirim WA untuk draft, indikator sinkronisasi di Pantau, aturan akses
    Admin ke halaman Posko, pembersihan kode mati). "Isi dari Jadwal" otomatis (shift dari jam perangkat): DITOLAK, tampilan saat ini dipertahankan.
 
 
 ## Inventaris temuan audit: pencatatan & rekap ketidakhadiran, serta anomali data/halaman (dicatat 10 Nov 2026)
-**Status: T1-T7 SELESAI (11 Nov 2026, cache sw v20); A1 dan A2 belum dikerjakan.** Hasil audit baca-kode + uji hitung `statPersonelRentang`/`statPersonel` + uji buka 9 halaman x 2 peran.
+**Status: T1-T7 (11 Nov) dan A1-A2 (15 Nov) SELESAI; cache sw v21. Tidak ada temuan terbuka.** Hasil audit baca-kode + uji hitung `statPersonelRentang`/`statPersonel` + uji buka 9 halaman x 2 peran.
 Hanya temuan yang berasal dari kode zip yang dipertahankan.
 
 ### A. Ketidakhadiran personel (urut prioritas)
@@ -40,8 +40,8 @@ Hanya temuan yang berasal dari kode zip yang dipertahankan.
 ### B. Anomali lain pada kode/halaman (temuan dari data cadangan 21 Okt DIABAIKAN atas keputusan pengguna 11 Nov: bukan bagian kode)
 | Kode | Temuan | Keterangan |
 |---|---|---|
-| A2 | Setelah "Isi dari Jadwal" lalu Shift/Tanggal diganti, isi laporan tidak ikut berubah dan tidak ada peringatan (uji: Pagi diganti Malam, kategori IASS PAGI tetap) | Risiko label shift tidak cocok dengan isi. Usulan: peringatan atau tawaran "Isi ulang dari Jadwal" saat Tanggal/Shift diubah |
-| A1 | Akun Admin dapat membuka halaman Posko (Laporan Personel/Fasilitas/Log Book/Kejadian) lewat alamat langsung | Sudah tercatat di Keputusan tertunda (aturan akses Admin) |
+| A2 | **SELESAI 15 Nov 2026.** Tanggal/Shift diganti setelah "Isi dari Jadwal" | Dulu: isi tidak ikut berubah, tanpa peringatan | Laporan mengingat jadwal sumbernya (`jadwalTerapan`, tersimpan di laporan sebagai `sumberJadwal`). Saat Tanggal/Shift diubah muncul pertanyaan: OK = buka pratinjau isi ulang (penempatan diganti setelah Terapkan), Batal = isi dibiarkan dan muncul catatan peringatan di status/Catatan Pemeriksaan/konfirmasi Simpan. Tidak ditanya berulang untuk kombinasi yang sama; mengganti Regu tidak ditanya; laporan manual dan laporan lama tanpa sumber tidak ditanya. Cache sw v21 |
+| A1 | **SELESAI 15 Nov 2026.** Admin membuka halaman Posko lewat alamat langsung | Dulu: halaman terbuka penuh | `AVS_gerbangUtama` (akses.js): akun Admin yang membuka laporan-personel/fasilitas/kejadian/logbook dialihkan ke Beranda dengan pesan "Halaman itu khusus akun Posko" (dibuat 'dilarang', bukan baca-saja). Beranda, Pantau Laporan, Jadwal Dinas, Rekap tetap terbuka. Catatan: ini kerapian peran, bukan pengamanan (PIN tetap pembatas tampilan) |
 
 Hasil bersih: 0 galat konsol/halaman/permintaan gagal, 0 id ganda, 0 luapan horizontal,
 0 teks NaN/undefined pada 9 halaman x 2 peran.

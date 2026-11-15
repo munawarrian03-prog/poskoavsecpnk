@@ -205,7 +205,16 @@ ${tampilkanGanti ? '<button id="gerbangBtnGanti" style="width:100%;height:30px;m
   // Kalau sesi valid: lanjut langsung + terapkan tampilan peran. Kalau tidak: tampilkan laci pilih peran.
   root.AVS_gerbangUtama = function (onBerhasil) {
     segarkanPinCache();
-    const lanjut = () => { root.AVS_terapkanTampilanPeran(); if (onBerhasil) onBerhasil(); };
+    // A1: halaman pembuatan laporan khusus akun Posko. Admin yang membukanya lewat alamat langsung dialihkan ke Beranda.
+    const HALAMAN_POSKO = ['laporan-personel.html', 'fasilitas.html', 'kejadian.html', 'logbook.html'];
+    const lanjut = () => {
+      const ses = bacaSesi(), berkas = (root.location.pathname.split('/').pop() || 'index.html').toLowerCase();
+      if (ses && ses.peran === 'admin' && HALAMAN_POSKO.includes(berkas)) {
+        try { root.sessionStorage.setItem('avsPesan', 'Halaman itu khusus akun Posko. Admin memantau lewat menu Pantau Laporan.'); } catch (e) { /* abaikan */ }
+        root.location.replace('index.html'); return;
+      }
+      root.AVS_terapkanTampilanPeran(); if (onBerhasil) onBerhasil();
+    };
     const s = bacaSesi();
     if (s) { perbaruiAktivitas(); pasangPemantauAktivitas(); lanjut(); return; }
     tampilkanPilihPeran(lanjut);

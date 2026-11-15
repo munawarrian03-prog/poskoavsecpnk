@@ -219,6 +219,8 @@ const POS_AWAL = (typeof POS_BAWAAN !== 'undefined' && Array.isArray(POS_BAWAAN)
 let editingReportId = null;
 let editingCid = null;          // kategori yang sedang diubah nama/jamnya
 let kategoriKekuatan = [];      // HANYA kategori yang dipilih untuk laporan ini
+let jadwalTerapan = null;       // A2: {tanggal, shift} jadwal yang dipakai "Isi dari Jadwal" untuk isi laporan ini (null = manual)
+let jadwalAbaikan = '';         // A2: kombinasi tanggal|shift yang sudah ditolak diisi ulang (tidak ditanya terus-menerus)
 let posPenempatan = [];
 let dirty = false;
 let modalReportId = null;
@@ -306,7 +308,7 @@ function normKategori(k) {
 function normReport(r) {
   return {
     id: r.id, tanggal: r.tanggal, shift: r.shift, regu: r.regu, savedAt: r.savedAt,
-    dibuatPada: r.dibuatPada, diperbaruiPada: r.diperbaruiPada, riwayat: r.riwayat, jumlahUbah: r.jumlahUbah,
+    dibuatPada: r.dibuatPada, diperbaruiPada: r.diperbaruiPada, riwayat: r.riwayat, jumlahUbah: r.jumlahUbah, sumberJadwal: r.sumberJadwal,
     kategoriKekuatan: (r.kategoriKekuatan || []).map(normKategori),
     posPenempatan: (r.posPenempatan || []).map((p) => ({ id: p.id, name: p.name, personel: (p.personel || []).map((x) => ({ nama: x.nama || '', peran: x.peran || '', kategoriId: x.kategoriId || '', jam: x.jam || '', jenis: x.jenis || '' })) }))
   };
@@ -381,7 +383,19 @@ function hitungData(kat, pos, shift) {
   peringatanKategoriWaktu(kat, pos, shift).forEach((t) => issues.push(t));
   return { rows, posRows, totalHadir, totalPenempatan, pergantianCount, issues, balanceIssue, dupAbs: gAbs.set, dupPos: gPos.set };
 }
-const hitung = () => hitungData(kategoriKekuatan, posPenempatan, $('shift').value);
+const hitung = () => {
+  const info = hitungData(kategoriKekuatan, posPenempatan, $('shift').value);
+  const m = jadwalTidakSesuai(); if (m) info.issues.unshift(m);   // A2
+  return info;
+};
+// A2: isi laporan berasal dari jadwal tanggal/shift tertentu; peringatkan bila Tanggal/Shift laporan kini berbeda.
+function jadwalTidakSesuai() {
+  if (!jadwalTerapan) return '';
+  const t = $('tanggal').value, sh = $('shift').value;
+  if (t === jadwalTerapan.tanggal && sh === jadwalTerapan.shift) return '';
+  const pendek = (x) => String(x || '').split(' (')[0] || '(belum dipilih)';
+  return `Isi laporan berasal dari jadwal ${formatTanggalIndo(jadwalTerapan.tanggal)} ${pendek(jadwalTerapan.shift)}, tetapi Tanggal/Shift laporan kini ${t ? formatTanggalIndo(t) : '(kosong)'} ${pendek(sh)}. Tekan "Isi dari Jadwal" untuk mengisi ulang.`;
+}
 function peringatanKategoriWaktu(kat, pos, shift) {
   const out = [], byId = {}, hadir = {}, tertanda = {};
   (kat || []).forEach((k) => { byId[k.id] = k; hadir[k.id] = Math.max(0, (Math.max(0, parseInt(k.jml, 10) || 0)) - (k.absen || []).filter(adaNama).length); });
@@ -830,7 +844,17 @@ function generateReportText() {
   $('outputReport').innerText = text;
   return text;
 }
-function headerChanged() { markDirty(); generateReportText(); isiDaftarPersonel(); }
+function headerChanged() {
+  markDirty(); generateReportText(); isiDaftarPersonel();
+  // A2: Tanggal/Shift diganti setelah isi laporan diambil dari jadwal -> tawarkan isi ulang.
+  const m = jadwalTidakSesuai(), kunci = $('tanggal').value + '|' + $('shift').value;
+  if (!m) jadwalAbaikan = '';   // kembali sesuai jadwal: pertanyaan berikutnya boleh muncul lagi
+  if (m && $('tanggal').value && $('shift').value && jadwalAbaikan !== kunci) {
+    jadwalAbaikan = kunci;
+    if (confirm('Tanggal atau Shift diubah, tetapi isi laporan masih dari jadwal sebelumnya.\n\nIsi ulang dari jadwal untuk pilihan yang baru?\n\nOK = buka pratinjau isi ulang (penempatan pos yang sudah dibuat akan diganti setelah Anda menekan Terapkan).\nBatal = biarkan isi lama (laporan akan diberi catatan peringatan).')) isiDariJadwal();
+  }
+  calculateTotals();
+}
 
 /* ---------- Salin & Kirim WA ---------- */
 function copyText(text) {
@@ -976,6 +1000,7 @@ function saveReport() {
     id: editingReportId || Date.now().toString(),
     tanggal, shift, regu,
     kategoriKekuatan: kat, posPenempatan: pos,
+    sumberJadwal: jadwalTerapan ? { tanggal: jadwalTerapan.tanggal, shift: jadwalTerapan.shift } : undefined,   // A2
     savedAt: new Date().toLocaleString('id-ID'), versi: 2
   };
   const reports = lsGet(STORAGE_KEY, []);
@@ -1074,6 +1099,7 @@ function editReport(id) {
   const r = getReports().find((x) => x.id === id); if (!r) return;
   if (dirty && !confirm('Isian yang sedang dibuka belum disimpan dan akan diganti. Lanjutkan?')) return;
   editingReportId = r.id; editingCid = null;
+  jadwalTerapan = r.sumberJadwal || null; jadwalAbaikan = '';   // A2
   $('tanggal').value = r.tanggal; $('shift').value = r.shift; $('regu').value = r.regu;
   kategoriKekuatan = r.kategoriKekuatan;
   const posLengkap = posAwal();
@@ -1094,7 +1120,7 @@ function deleteReport(id) {
 
 function newReport() {
   if (dirty && !confirm('Mulai laporan baru? Isian saat ini akan dikosongkan (laporan yang sudah disimpan tidak terpengaruh).')) return;
-  editingReportId = null; editingCid = null;
+  editingReportId = null; editingCid = null; jadwalTerapan = null; jadwalAbaikan = '';   // A2
   $('tanggal').value = tanggalLokalISO(new Date()); $('shift').value = ''; $('regu').value = '';
   segarkanKategoriBawaan();
   kategoriKekuatan = kategoriAwal();
@@ -1206,7 +1232,8 @@ function terapkanJadwal() {
   kategoriKekuatan = baru.concat(buatan);
   posPenempatan = posAwal();
   absenPicker = null;
-  markDirty(); tutupJadwal(); renderKekuatan(); renderPenempatan(); generateReportText();
+  jadwalTerapan = { tanggal: $('tanggal').value, shift: $('shift').value }; jadwalAbaikan = '';   // A2
+  markDirty(); tutupJadwal(); renderKekuatan(); renderPenempatan(); generateReportText(); calculateTotals();
   toast(`Terisi dari jadwal: ${r.personel.length} personel dalam ${baru.length} kategori. Pilih pos untuk tiap nama.`);
 }
 

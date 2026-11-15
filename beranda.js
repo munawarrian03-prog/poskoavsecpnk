@@ -372,6 +372,9 @@ ${catatanTak}
   window.Beranda = { bukaShiftKosong, tutupShiftKosong, salinPengingatKosong, salinTeks, bukaKepatuhan, tutupKepatuhan, bukaKejadianPenuh, tutupKejadianPenuh, bukaBastPenuh, tutupBastPenuh, muatUlang };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mulai); else mulai();
 
+  // A1: pesan dari pengalihan akun Admin yang membuka halaman khusus Posko (lihat akses.js)
+  try { const ps = sessionStorage.getItem('avsPesan'); if (ps) { sessionStorage.removeItem('avsPesan'); setTimeout(() => toast(ps, 'err', 6000), 400); } } catch (e) { /* abaikan */ }
+
   window.adaPerubahanBelumTersimpan = () => false;
   AVS.daftarSW();
 })();
