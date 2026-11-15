@@ -12,14 +12,19 @@ dikerjakan, sudah ada jejak diskusi & keputusannya di sini.
 
 ---
 
-## Keputusan tertunda (dicatat 2 Nov 2026, belum diputuskan pengguna)
-1. **Proteksi sandi situs** (Netlify Pro berbayar atau alternatif gratis: Cloudflare Access / Edge Function sandi). Sampai diputuskan,
-   PIN hanya pelindung tampilan dan token Apps Script di `sync.js` dapat dibaca publik; PIN cadangan di `akses.js` sebaiknya diganti.
-2. **Kapasitas penyimpanan browser** (±5 MB, diperkirakan penuh ±6 bulan): rutin Cadangkan; opsi pengarsipan otomatis / pindah ke IndexedDB.
-3. Temuan T1-T7 dan A1-A2 (bagian "Inventaris temuan audit" di bawah): menunggu perintah; T1-T7 dan A1-A2 SELESAI (15 Nov).
-4. Usulan masukan lain dari audit belum dikerjakan (simpan draft otomatis, salin laporan sebelumnya di Fasilitas, Rencana Cuti,
-   rentang Rekap awal bulan, pengingat Cadangkan, tombol salin/kirim WA untuk draft, indikator sinkronisasi di Pantau, aturan akses
-   Admin ke halaman Posko, pembersihan kode mati). "Isi dari Jadwal" otomatis (shift dari jam perangkat): DITOLAK, tampilan saat ini dipertahankan.
+## Keputusan (diperbarui 15 Nov 2026)
+1. **Proteksi sandi situs: DIPUTUSKAN TETAP seperti sekarang (pilihan A, tanpa proteksi tambahan).** Risiko yang diterima: PIN hanya
+   pelindung tampilan; token Apps Script di `sync.js` dan PIN cadangan di `akses.js` terbaca publik. Mitigasi murah yang masih disarankan:
+   ganti PIN cadangan, ganti token berkala, jaga kerahasiaan alamat situs. Dibuka kembali bila data dianggap lebih sensitif.
+2. **Kapasitas penyimpanan browser: pilihan B SELESAI (15 Nov 2026).** Chip "Penyimpanan N%" di topbar semua halaman: kuning mulai 80%,
+   merah mulai 95% (batas dihitung 5 juta karakter localStorage). Posko: chip menuju Rekap (Cadangkan); Admin: hanya penanda.
+   Hanya pengingat, tidak mengubah/menghapus data. Pilihan lain (A rutin cadangkan, C arsip otomatis ke IndexedDB, D pindah penuh ke
+   IndexedDB) tidak diambil; pertimbangkan C sebelum bulan ke-4 bila Rekap perlu riwayat panjang. Perkiraan penuh: ±6 bulan
+   (±0,83 MB/bulan), sekitar Maret-April 2027 bila data mulai akhir Sep 2026.
+3. **Usulan masukan lain dari audit: DITUNDA, tidak ada yang dikerjakan (15 Nov 2026).** Daftar: simpan draf otomatis, salin laporan
+   sebelumnya di Fasilitas, Rencana Cuti, rentang Rekap awal bulan, tombol salin/kirim WA untuk draf, indikator sinkronisasi di Pantau,
+   naikkan versi cache otomatis, pembersihan kode mati (laci WA, carousel). Sudah selesai/ditolak: aturan akses Admin (A1 selesai),
+   "Isi dari Jadwal" otomatis (ditolak).
 
 
 ## Inventaris temuan audit: pencatatan & rekap ketidakhadiran, serta anomali data/halaman (dicatat 10 Nov 2026)

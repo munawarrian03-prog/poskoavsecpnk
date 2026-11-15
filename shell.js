@@ -109,6 +109,27 @@
 <div class="prof-dd"><div class="prof-info"><div class="prof-peran">${AVS.esc(label)}</div><div class="prof-ket">Sedang login</div></div>
 ${btnGantiPin}<button type="button" class="prof-keluar" onclick="AVS_KELUAR()">${AVS.svg(IC.keluar)}Keluar</button></div></div>`;
   }
+  /* Pengingat penyimpanan (keputusan 15 Nov 2026, pilihan B): localStorage peramban dibatasi ±5 juta karakter.
+     Dihitung dari jumlah karakter semua kunci + isinya. Mulai 80% tampil chip kuning di topbar, mulai 95% merah.
+     Hanya pengingat; tidak ada data yang diubah atau dihapus. */
+  const BATAS_PENYIMPANAN = 5000000;
+  AVS.persenPenyimpanan = function () {
+    try {
+      let n = 0;
+      for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); n += k.length + (localStorage.getItem(k) || '').length; }
+      return Math.round(n / BATAS_PENYIMPANAN * 100);
+    } catch (e) { return null; }
+  };
+  function chipPenyimpanan() {
+    const p = AVS.persenPenyimpanan();
+    if (p === null || p < 80) return '';
+    const merah = p >= 95, peran = (typeof root.AVS_PERAN === 'function') ? root.AVS_PERAN() : null;
+    const ket = `Penyimpanan peramban ±${p}% terisi. Tekan Cadangkan di menu Rekap, lalu hapus laporan lama yang sudah dicadangkan sebelum penyimpanan penuh.`;
+    const isi = `${merah ? '⛔' : '⚠'} Penyimpanan ${p}%`;
+    return peran === 'admin'
+      ? `<span class="chip-sim ${merah ? 'merah' : ''}" title="${AVS.esc(ket)}">${isi}</span>`
+      : `<a class="chip-sim ${merah ? 'merah' : ''}" href="rekap.html" title="${AVS.esc(ket)}">${isi}</a>`;
+  }
   AVS.nav = function (aktif, el) {
     el = el || document.getElementById('topBar') || document.getElementById('mainNav');
     if (!el) return;
@@ -116,7 +137,7 @@ ${btnGantiPin}<button type="button" class="prof-keluar" onclick="AVS_KELUAR()">$
     el.className = 'topbar';
     el.innerHTML = `<div class="tb-row1"><div class="lg"><img src="Logo/AVS-512.png" alt="Logo Kapuas Supadio"></div>` +
       `<div class="ttl"><b>KAPUAS Supadio</b><span>Kanal Aplikasi Pelaporan Unit Airport Security</span></div>` +
-      `<div class="tsp"></div><div class="chip2">${AVS.svg(IC.cal)}${AVS.tanggalPendek(new Date())}</div>${renderProfil()}</div>` +
+      `<div class="tsp"></div>${chipPenyimpanan()}<div class="chip2">${AVS.svg(IC.cal)}${AVS.tanggalPendek(new Date())}</div>${renderProfil()}</div>` +
       `<nav>${renderNav(aktif)}</nav>`;
     pasangTombolProfil(el);
     pasangCarousel(el);

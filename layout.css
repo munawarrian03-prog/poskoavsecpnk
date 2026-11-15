@@ -22,6 +22,9 @@
 #topBar nav a.nav-btn.active { background: #fff; color: var(--ink); }
 #topBar .tsp { flex: 1; }
 #topBar .chip2 { font-size: 10.5px; font-weight: 700; color: #DCE6F3; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.16); border-radius: 8px; padding: 5px 10px; display: flex; gap: 6px; align-items: center; white-space: nowrap; }
+#topBar .chip-sim { font-size: 10.5px; font-weight: 800; color: #5B3A00; background: #FFD98A; border: 1px solid #E8B64A; border-radius: 8px; padding: 5px 10px; white-space: nowrap; text-decoration: none; margin-right: 8px; }
+#topBar .chip-sim.merah { color: #fff; background: #C93B2E; border-color: #E5685C; }
+#topBar a.chip-sim:hover { filter: brightness(1.05); }
 #topBar .chip2 svg { width: 13px; height: 13px; fill: #DCE6F3; }
 body.focus #topBar { display: none; }
 
