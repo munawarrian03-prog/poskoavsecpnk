@@ -97,6 +97,7 @@
 <div class="fld" style="display:flex;flex-direction:column;gap:2px"><label style="font-size:9px;font-weight:800;color:#8A94A6;letter-spacing:.4px;text-transform:uppercase">Shift</label><select id="fShift" onchange="renderSavedReports()" style="height:30px;border:1px solid #D7DEE8;border-radius:7px;padding:0 8px;font:700 12px 'Montserrat', 'Inter'"><option value="all">Semua</option><option value="P">Pagi</option><option value="M">Malam</option></select></div>
 <button type="button" style="align-self:flex-end;height:30px;padding:0 12px;border-radius:7px;border:1px solid #D7DEE8;background:#fff;font-size:11.5px;font-weight:700;color:var(--ink);cursor:pointer" onclick="resetFilterTersimpan()" title="Hapus filter tanggal">✕ Reset Tanggal</button>
 <div style="flex:1"></div>
+ <button type="button" id="btnRekapPdf" disabled title="Pilih tanggal Dari dan Sampai dulu" style="align-self:flex-end;height:30px;padding:0 14px;border-radius:7px;border:1px solid #157A82;background:#157A82;color:#fff;font:800 11.5px 'Montserrat','Inter';cursor:pointer">⬇ Rekap PDF</button>
 </div>
 <div class="sumline" id="sumLine"></div>
 <div id="savedReportsList" style="flex:1; overflow-y:auto;"></div>
@@ -184,6 +185,7 @@
 <script src="personel-pdf.js"></script>
 <script src="akses.js"></script>
 <script src="shell.js"></script>
+<script src="rekap-laporan-pdf.js"></script>
 <script src="sync.js"></script>
 <script>AVS_gerbangUtama();</script>
 <script src="personel.js"></script>
@@ -198,6 +200,13 @@
    ===================================================== */
 
 const STORAGE_KEY = 'savedReports';       // sama dengan versi lama, laporan lama tetap terbaca
+// Rekap PDF (satu berkas berisi semua laporan yang tampil sesuai filter): lihat rekap-laporan-pdf.js
+document.addEventListener('DOMContentLoaded', () => AVS.rekapPdf.pasang({
+  judul: 'Laporan Personel', file: 'Rekap-Laporan-Personel', hindariPotong: ['tr', '.ttd-block'],
+  ambil: () => laporanTerfilter().list,
+  htmlUntuk: (r, cetak) => window.buildPersonelPdfHTML(r, window.pembuatDariPosPenempatan(r.posPenempatan), cetak),
+  toast: (m, t) => toast(m, t)
+}));
 const LAST_KEY = 'kategoriTerakhir';      // id kategori bawaan yang dipakai di laporan terakhir
 const MIN_LEBAR = 1024;
 
@@ -1046,6 +1055,7 @@ function jejakHTML(r) {
 }
 function resetFilterTersimpan() { $('fMulai').value = ''; $('fSampai').value = ''; renderSavedReports(); }
 function renderSavedReports() {
+  if (window.AVS && AVS.rekapPdf) AVS.rekapPdf.segarkan();
   const box = $('savedReportsList');
   const { semua, list } = laporanTerfilter();
   const mulai = $('fMulai').value, sampai = $('fSampai').value;

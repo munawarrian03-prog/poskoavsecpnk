@@ -12,6 +12,18 @@ dikerjakan, sudah ada jejak diskusi & keputusannya di sini.
 
 ---
 
+## Rekap PDF pada Laporan Tersimpan (Personel, Fasilitas, Log Book) — SELESAI 6 Des 2026
+Tombol "⬇ Rekap PDF (N laporan)" di bilah filter Laporan Tersimpan tiga halaman (modul baru `rekap-laporan-pdf.js`, cache sw v23).
+- Isi: sampul (periode, jumlah, filter Regu/Shift), daftar isi bernomor halaman, lalu tiap laporan persis seperti PDF per-laporan
+  (builder yang sama), urut tanggal naik, Pagi sebelum Malam; nomor halaman "Halaman X dari N" di tiap halaman.
+- Aturan: mengikuti filter Dari/Sampai/Regu/Shift; tombol nonaktif bila Dari/Sampai kosong, Dari > Sampai, atau tanpa laporan.
+  Lebih dari 62 laporan dipecah otomatis @ 31 laporan (nama berkas "_bagian-i-dari-n"; peramban mungkin menanyakan izin unduhan ganda).
+  Jendela progres dengan tombol Batalkan. Dirender per laporan lalu dirangkai (satu kanvas raksasa untuk banyak laporan akan gagal).
+- Hanya Posko (halaman Laporan Personel/Fasilitas/Log Book); Pantau Laporan Admin TIDAK diubah.
+- Diukur (data sintetis, Chromium di server ini; komputer pengguna dapat berbeda): 10 laporan personel = 22 hal, ±2,1 MB, ±6 dtk;
+  62 laporan = 127 hal, ±12 MB, ±26 dtk; 90 laporan = 3 berkas, ±40 dtk; fasilitas 10 laporan = 32 hal, ±1,8 MB; log book 10 = 12 hal, ±0,6 MB.
+  Kualitas gambar JPEG 0,8 (lebih kecil dari PDF per-laporan yang 0,98).
+
 ## Keputusan (diperbarui 15 Nov 2026)
 1. **Proteksi sandi situs: DIPUTUSKAN TETAP seperti sekarang (pilihan A, tanpa proteksi tambahan).** Risiko yang diterima: PIN hanya
    pelindung tampilan; token Apps Script di `sync.js` dan PIN cadangan di `akses.js` terbaca publik. Mitigasi murah yang masih disarankan:

@@ -161,6 +161,7 @@
 <div class="fld" style="display:flex;flex-direction:column;gap:2px"><label style="font-size:9px;font-weight:800;color:#8A94A6;letter-spacing:.4px;text-transform:uppercase">Shift</label><select id="fShift" onchange="renderSavedReports()" style="height:30px;border:1px solid #D7DEE8;border-radius:7px;padding:0 8px;font:700 12px 'Montserrat', 'Inter'"><option value="all">Semua</option><option value="P">Pagi</option><option value="M">Malam</option></select></div>
 <button type="button" style="align-self:flex-end;height:30px;padding:0 12px;border-radius:7px;border:1px solid #D7DEE8;background:#fff;font-size:11.5px;font-weight:700;color:var(--ink);cursor:pointer" onclick="resetFilterTersimpan()" title="Hapus filter tanggal">✕ Reset Tanggal</button>
 <div style="flex:1"></div>
+ <button type="button" id="btnRekapPdf" disabled title="Pilih tanggal Dari dan Sampai dulu" style="align-self:flex-end;height:30px;padding:0 14px;border-radius:7px;border:1px solid #157A82;background:#157A82;color:#fff;font:800 11.5px 'Montserrat','Inter';cursor:pointer">⬇ Rekap PDF</button>
 </div>
 <div class="sumline" id="sumLine"></div>
 <div id="savedReportsList" style="flex:1; overflow-y:auto;"></div>
@@ -214,6 +215,7 @@
 <script type="text/javascript" src="lib/html2pdf.bundle.min.js"></script>
 <script src="akses.js"></script>
 <script src="shell.js"></script>
+<script src="rekap-laporan-pdf.js"></script>
 <script src="sync.js"></script>
 <script>AVS_gerbangUtama();</script>
 <script src="kategori.js"></script>
@@ -234,6 +236,27 @@
    ===================================================== */
 
 const STORAGE_KEY = 'savedLogbook';
+function laporanTerfilterRekap() {
+  const mulai = $('fMulai').value, sampai = $('fSampai').value, fr = $('fRegu').value, fs = $('fShift').value;
+  let r = lsGet(STORAGE_KEY, []);
+  if (mulai) r = r.filter((x) => (x.tanggal || '') >= mulai);
+  if (sampai) r = r.filter((x) => (x.tanggal || '') <= sampai);
+  if (fr !== 'all') r = r.filter((x) => (x.regu || '').startsWith(fr));
+  if (fs !== 'all') r = r.filter((x) => (fs === 'P') === /pagi/i.test(x.shift || ''));
+  return r;
+}
+// Rekap PDF (satu berkas berisi semua catatan yang tampil sesuai filter): lihat rekap-laporan-pdf.js
+document.addEventListener('DOMContentLoaded', () => AVS.rekapPdf.pasang({
+  judul: 'Log Book', file: 'Rekap-Log-Book', hindariPotong: ['tr', '.fa-pdf-pos', '.ttd-block'],
+  ambil: laporanTerfilterRekap,
+  htmlUntuk: (r, cetak) => {
+    const pembuat = AVS.infoPembuatDariPersonel(r.tanggal, r.shift, r.regu);
+    const personelRec = AVS.cariLaporanPersonel(r.tanggal, r.shift, r.regu);
+    const fasilitasRec = lsGet('savedFasilitas', []).find((x) => x.tanggal === r.tanggal && x.shift === r.shift && x.regu === r.regu) || null;
+    return window.buildLogbookPdfHTML(r, pembuat, personelRec, fasilitasRec, cetak);
+  },
+  toast: (m, t) => toast(m, t)
+}));
 const MIN_LEBAR = 1024;
 
 let editingReportId = null;
@@ -530,6 +553,7 @@ function switchPage(p) {
 }
 function resetFilterTersimpan() { $('fMulai').value = ''; $('fSampai').value = ''; renderSavedReports(); }
 function renderSavedReports() {
+  if (window.AVS && AVS.rekapPdf) AVS.rekapPdf.segarkan();
   const mulai = $('fMulai').value, sampai = $('fSampai').value, fr = $('fRegu').value, fs = $('fShift').value;
   const semua = lsGet(STORAGE_KEY, []).slice().sort((a, b) => (b.tanggal || '').localeCompare(a.tanggal || '') || (b.savedAt || '').localeCompare(a.savedAt || ''));
   let reports = semua;

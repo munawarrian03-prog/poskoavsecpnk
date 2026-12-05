@@ -1,5 +1,5 @@
 // Naikkan versi ini setiap kali file aplikasi diubah agar browser memperbarui cache
-const CACHE_NAME = 'kekuatan-app-v22';
+const CACHE_NAME = 'kekuatan-app-v23';
 
 // Aset yang disimpan agar aplikasi tetap jalan saat offline
 const ASSETS_TO_CACHE = [
@@ -40,6 +40,7 @@ const ASSETS_TO_CACHE = [
   './kejadian-bast-pdf.js',
   './jadwal-dinas-import.js',
   './jadwal-sumber.js',
+  './rekap-laporan-pdf.js',
   './manifest.json',
   './fonts/montserrat-latin-400-normal.woff2',
   './fonts/montserrat-latin-500-normal.woff2',
