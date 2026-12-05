@@ -177,7 +177,7 @@ kelompok **LALIN = RDO**.
 
 
 ## RANGKAIAN BERURUTAN: Jadwal Dinas Excel menjadi sumber utama kategori & nama
-**Status: Direncanakan — belum ada yang dikerjakan** (1 Nov 2026)
+**Status: SELESAI** (langkah 1-5 pada 1 Nov 2026, langkah 6 daftar nama per kategori + pilih pos pada 1 Nov 2026; header diperbarui 6 Des 2026, sebelumnya tertulis "Direncanakan")
 
 Latar: kategori (`kategori.js`) dan daftar nama (`personel.js`) ditulis tangan, sehingga tiap kali jam
 dinas atau kategori di Excel berubah, keduanya harus disamakan manual dan sering tidak sesuai.
@@ -292,7 +292,7 @@ sama sebelum = sesudah; `savedJadwalDinas` tidak berubah isinya) -> catat di ber
 
 
 ## Jadwal Dinas: tampilan Harian per tanggal & shift (mengikuti referensi "Shift Planning v93")
-**Status: Direncanakan** (31 Okt 2026, belum dikerjakan) — `jadwal-dinas.html`
+**Status: SELESAI** (1 Nov 2026, lihat langkah 4 rangkaian; header diperbarui 6 Des 2026) — `jadwal-dinas.html`
 
 Referensi: `jadwal-dinas-v93.html` (aplikasi mandiri; tab Harian, Kekuatan Grup, Rencana Cuti,
 Penempatan pos, Data Tersimpan). Mockup disetujui sebagai arah: https://claude.ai/artifact/N5WDR7WjCLSfQ8VxGo3LRg
@@ -308,7 +308,7 @@ Rencana:
 - Di luar lingkup: Rencana Cuti (butuh penyimpanan baru), ekspor Word.
 
 ## Laporan Personel: isi otomatis dari Jadwal Dinas (jumlah, nama, jam dinas)
-**Status: Direncanakan — mockup disetujui sebagai arah, belum dikerjakan** (31 Okt 2026) — `laporan-personel.html`
+**Status: SELESAI** (1 Nov 2026, lihat langkah 5-6 rangkaian; header diperbarui 6 Des 2026) — `laporan-personel.html`
 
 Tujuan: pembuat laporan tidak perlu mengetik jumlah per kategori, nama personel, dan jam dinas.
 Gagasan dari referensi `jadwal-dinas-v93.html`: Kekuatan Grup (hitung personel per sumber untuk satu
