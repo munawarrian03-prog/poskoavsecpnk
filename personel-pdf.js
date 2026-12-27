@@ -49,6 +49,29 @@
   }
   const TH = 'text-align:left;font-size:7pt;font-weight:800;color:#8A94A6;text-transform:uppercase;padding:5px 6px;border-bottom:1px solid #E1E6EF;background:#F6F8FB';
   const TD = 'padding:5px 6px;border-bottom:1px solid #F1F4F8';
+  /* Keterangan hari untuk personel dinas Malam yang bertanda (field `tag` di daftar kategori, diisi "Isi dari Jadwal"):
+     'masuk esok, sebelum 08:00' -> "esok, <tgl+1>"; 'pulang HH:MM' (dinas pagi pulang lewat 20:00) -> "hari ini, <tgl>".
+     Personel malam biasa dan laporan tanpa tanda tidak diberi keterangan (tampilan lama). */
+  const BLN_PENDEK = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+  function ketHari(tag, tanggal) {
+    const t = String(tag || ''), m = String(tanggal || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (!m || !t) return '';
+    const d = new Date(+m[1], +m[2] - 1, +m[3]);
+    if (/masuk esok/i.test(t)) { d.setDate(d.getDate() + 1); return `esok, ${d.getDate()} ${BLN_PENDEK[d.getMonth()]}`; }
+    if (/^pulang/i.test(t)) return `hari ini, ${d.getDate()} ${BLN_PENDEK[d.getMonth()]}`;
+    return '';
+  }
+  function petaTag(kat) {
+    const m = {};
+    (kat || []).forEach((k) => (k.daftar || []).forEach((x) => { if (x && x.tag) m[rapikan(x.nama).toUpperCase()] = x.tag; }));
+    return m;
+  }
+  // Keterangan tingkat kategori: hanya bila SEMUA nama di daftar kategori bertanda sama (mis. IASS PP = semua "esok").
+  function ketKategori(k, tanggal) {
+    const d = (k && k.daftar) || []; if (!d.length) return '';
+    const ks = d.map((x) => ketHari(x && x.tag, tanggal));
+    return ks.every((v) => v && v === ks[0]) ? ks[0] : '';
+  }
   // Lebar kolom tabel Kekuatan (Kategori, Jumlah, Hadir, Kurang, Keterangan, dalam %).
   const W1 = 28, W2 = 10, W3 = 10, W4 = 10, W5 = 42;
 
@@ -126,7 +149,7 @@
     return `<table style="width:100%;border-collapse:collapse;font-size:8pt;margin-bottom:6px;table-layout:fixed"><tr><th style="${TH}">${esc(judul)}</th><th style="${TH};text-align:center;width:${W4 + W2}%">Personel</th></tr>${rows}</table>`;
   }
 
-  function tabelKekuatan(kat, shiftLabel) {
+  function tabelKekuatan(kat, shiftLabel, tanggal) {
     let totalHadir = 0, totalJml = 0, totalKrg = 0;
     const rows = (kat || []).map((k) => {
       const valid = (k.absen || []).filter(adaNama);
@@ -138,7 +161,9 @@
       const ket = jml === 0 ? '-' : (krg > 0
         ? valid.map((p) => `<div style="padding-bottom:3px">${esc(rapikan(p.nama))}<div style="font-size:7pt;color:${MUT};font-weight:500">${esc(alasanText(p))}</div></div>`).join('')
         : 'Lengkap');
-      const jam = (k.mulai && k.selesai) ? `<div style="font-size:7pt;color:${MUT};font-weight:500">${esc(k.mulai)}–${esc(k.selesai)}</div>` : '';
+      const kh = ketKategori(k, tanggal);
+      const garis = `<span style="display:inline-block;width:0;height:7pt;border-left:1px solid #9AA5B5;margin:0 6px;vertical-align:middle"></span>`;
+      const jam = (k.mulai && k.selesai) ? `<div style="font-size:7pt;color:${MUT};font-weight:500">${esc(k.mulai)}–${esc(k.selesai)}${kh ? `${garis}${esc(kh)}` : ''}</div>` : '';
       return `<tr style="page-break-inside:avoid;break-inside:avoid"><td style="${TD};width:${W1}%;vertical-align:top;font-weight:700">${esc(rapikan(k.nama))}${jam}</td><td style="${TD};text-align:center;width:${W2}%;vertical-align:top">${jml}</td><td style="${TD};text-align:center;width:${W3}%;vertical-align:top">${hdr}</td><td style="${TD};text-align:center;width:${W4}%;vertical-align:top;${krg ? `color:${KRG};font-weight:800` : `color:${MUT}`}">${nomEsc(krg)}</td><td style="${TD};width:${W5}%;vertical-align:top">${ket}</td></tr>`;
     }).join('');
     const sumRow = `<tr style="font-weight:800;background:#F6F8FB;page-break-inside:avoid;break-inside:avoid"><td style="${TD};border-top:1.5px solid #10243D">Jumlah</td><td style="${TD};border-top:1.5px solid #10243D;text-align:center">${totalJml}</td><td style="${TD};border-top:1.5px solid #10243D;text-align:center">${totalHadir}</td><td style="${TD};border-top:1.5px solid #10243D;text-align:center">${nomEsc(totalKrg)}</td><td style="${TD};border-top:1.5px solid #10243D"></td></tr>`;
@@ -148,19 +173,21 @@
   // Penempatan: satu baris per personel (no., nama + peran kecil, jam rata kanan di baris yg
   // sama) supaya jam tidak bisa bergeser dari pemiliknya saat nama membungkus. Tiap pos satu
   // <tbody>; pos <= 5 orang tidak boleh terbelah halaman (lebih panjang boleh, antar baris). Semua pos ditampilkan; pos kosong = "Nihil".
-  function tabelPenempatan(pos, kat, shiftLabel) {
+  function tabelPenempatan(pos, kat, shiftLabel, tanggal) {
     let total = 0, totalBersih = 0;
     const kategoriById = {}; (kat || []).forEach((k) => { kategoriById[k.id] = k; });
-    const NO = 7, JAM = 24;
+    const tagPeta = petaTag(kat), ketOrang = (x) => ketHari(tagPeta[rapikan(x.nama).toUpperCase()], tanggal);
+    const adaKet = (pos || []).some((p) => (p.personel || []).filter(adaNama).some((x) => ketOrang(x)));
+    const NO = 7, JAM = adaKet ? 17 : 24, KET = 17, KOL = adaKet ? 4 : 3;
     const rows = (pos || []).map((p) => {
       const valid = (p.personel || []).filter(adaNama);
       total += valid.length;
       totalBersih += valid.filter((x) => x.jenis !== 'penggantian').length;
       const nama = esc(root.AVS.namaPosPersonelTerbaru(p.id, p.name));
-      const kepala = `<tr style="page-break-inside:avoid;break-inside:avoid"><td colspan="2" style="padding:4px 6px 1px;font-weight:800;color:#10243D">${nama}</td><td style="padding:4px 6px 1px;text-align:center;font-size:7pt;color:${MUT}">${valid.length ? '' : '<i>Nihil</i>'}</td></tr>`;
-      const baris = valid.map((x, i) => `<tr><td style="padding:1px 6px;text-align:right;color:${MUT};vertical-align:top;width:${NO}%">${i + 1}.</td><td style="padding:1px 6px;vertical-align:top">${esc(rapikan(x.nama))}${x.peran ? `<span style="font-size:7pt;color:${MUT};margin-left:4px">${esc(x.peran)}</span>` : ''}</td><td style="padding:1px 6px;text-align:center;vertical-align:top;white-space:nowrap;width:${JAM}%">${esc(x.jam || '-')}</td></tr>`).join('');
+      const kepala = `<tr style="page-break-inside:avoid;break-inside:avoid"><td colspan="2" style="padding:4px 6px 1px;font-weight:800;color:#10243D">${nama}</td><td style="padding:4px 6px 1px;text-align:center;font-size:7pt;color:${MUT}">${valid.length ? '' : '<i>Nihil</i>'}</td>${adaKet ? '<td></td>' : ''}</tr>`;
+      const baris = valid.map((x, i) => `<tr><td style="padding:1px 6px;text-align:right;color:${MUT};vertical-align:top;width:${NO}%">${i + 1}.</td><td style="padding:1px 6px;vertical-align:top">${esc(rapikan(x.nama))}${x.peran ? `<span style="font-size:7pt;color:${MUT};margin-left:4px">${esc(x.peran)}</span>` : ''}</td><td style="padding:1px 6px;text-align:center;vertical-align:top;white-space:nowrap;width:${JAM}%">${esc(x.jam || '-')}</td>${adaKet ? `<td style="padding:1px 6px 1px 10px;vertical-align:top;white-space:nowrap;font-size:7pt;color:${MUT};width:${KET}%">${esc(ketOrang(x))}</td>` : ''}</tr>`).join('');
       const jaga = valid.length <= 5 ? 'page-break-inside:avoid;break-inside:avoid' : ''; // pos panjang boleh terbelah antar baris
-      return `<tbody style="${jaga}">${kepala}${baris}<tr><td colspan="3" style="padding:0;height:2px;border-bottom:1px solid #F1F4F8"></td></tr></tbody>`;
+      return `<tbody style="${jaga}">${kepala}${baris}<tr><td colspan="${KOL}" style="padding:0;height:2px;border-bottom:1px solid #F1F4F8"></td></tr></tbody>`;
     }).join('');
     const itemsWaktu = [];
     (pos || []).forEach((p) => (p.personel || []).filter(adaNama).forEach((x) => {
@@ -168,7 +195,7 @@
       itemsWaktu.push({ mulai: k ? k.mulai : null, selesai: k ? k.selesai : null, bobot: 1 });
     }));
     const rincian = segmentasiWaktu(itemsWaktu, shiftLabel);
-    return { html: `<table style="width:100%;border-collapse:collapse;font-size:8pt;margin-bottom:8px;table-layout:fixed"><colgroup><col style="width:${NO}%"><col><col style="width:${JAM}%"></colgroup><thead><tr><th colspan="2" style="${TH}">Pos / personel</th><th style="${TH};text-align:center">Jam Dinas</th></tr></thead>${rows}</table>${tabelRentang('Total penempatan per rentang', rincian, totalBersih)}`, total: totalBersih };
+    return { html: `<table style="width:100%;border-collapse:collapse;font-size:8pt;margin-bottom:8px;table-layout:fixed"><colgroup><col style="width:${NO}%"><col><col style="width:${JAM}%">${adaKet ? `<col style="width:${KET}%">` : ''}</colgroup><thead><tr><th colspan="2" style="${TH}">Pos / personel</th><th style="${TH};text-align:center">Jam Dinas</th>${adaKet ? `<th style="${TH};padding-left:10px">Keterangan</th>` : ''}</tr></thead>${rows}</table>${tabelRentang('Total penempatan per rentang', rincian, totalBersih)}`, total: totalBersih };
   }
   function ttdBlok(pembuat) {
     const nama = pembuat && pembuat.ada && pembuat.nama ? pembuat.nama.toUpperCase() : '....................';
@@ -188,8 +215,8 @@
   // Log Book, supaya tidak dobel kop/tanda tangan dengan halaman lain.
   root.buildPersonelPdfHTML = function (r, pembuat, tglCetak, opts) {
     opts = opts || {};
-    const kk = tabelKekuatan(r.kategoriKekuatan, r.shift);
-    const pp = tabelPenempatan(r.posPenempatan, r.kategoriKekuatan, r.shift);
+    const kk = tabelKekuatan(r.kategoriKekuatan, r.shift, r.tanggal);
+    const pp = tabelPenempatan(r.posPenempatan, r.kategoriKekuatan, r.shift, r.tanggal);
     return `<div style="font-family:'Montserrat', 'Inter',Arial,sans-serif;padding:${opts.noPad ? '0' : '18px'};font-size:9.5pt;color:#000">
 ${opts.noKop ? '' : kop('Laporan Personel', tglCetak)}
 ${idList(r)}
