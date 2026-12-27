@@ -12,14 +12,16 @@ dikerjakan, sudah ada jejak diskusi & keputusannya di sini.
 
 ---
 
-## PDF Laporan Personel dinas Malam: keterangan hari pada Jam Dinas — SELESAI 27 Des 2026
-`personel-pdf.js` (cache sw v24). Personel dinas Malam bertanda "masuk esok, sebelum 08:00" diberi keterangan "esok, <tgl+1>", dan yang
-bertanda "pulang HH:MM" (dinas pagi pulang lewat 20:00) diberi "hari ini, <tgl>". Tabel Penempatan: kolom "Keterangan" terpisah di kanan
-Jam Dinas (tanpa garis tegak); muncul hanya bila ada yang bertanda, selain itu tata letak lama (3 kolom). Tabel Kekuatan: keterangan di
-kanan jam kategori dipisah garis tegak, hanya bila SEMUA nama kategori bertanda sama. Personel malam biasa tanpa keterangan.
-Dibaca dari tanda yang sudah tersimpan di laporan, jadi laporan Malam lama yang dibuat dengan Isi dari Jadwal ikut terbarui saat PDF
-diunduh ulang; laporan tanpa tanda tidak berubah. Berlaku juga di Rekap PDF, lampiran Log Book, dan unduhan PDF di Pantau Laporan.
-Belum diterapkan di tampilan Lihat dan teks WhatsApp (tawaran terpisah).
+## PDF dan WhatsApp Laporan Personel dinas Malam: keterangan hari pada Jam Dinas — SELESAI 27 Des 2026
+`personel-pdf.js`, `laporan-personel.html` (cache sw v25). Personel dinas Malam bertanda "masuk esok, sebelum 08:00" diberi keterangan
+"masuk <tgl+1>" (mis. "masuk 3 Nov"), dan yang bertanda "pulang HH:MM" (dinas pagi pulang lewat 20:00) diberi "masuk <tgl>" (mis.
+"masuk 2 Nov"); tanpa koma. Personel malam biasa dan laporan tanpa tanda tidak diberi keterangan (tampilan lama).
+- PDF, tabel Penempatan: kolom "Keterangan" terpisah di kanan Jam Dinas, tanpa garis tegak; muncul hanya bila ada yang bertanda.
+- PDF, tabel Kekuatan: keterangan di kanan jam kategori dipisah garis tegak, hanya bila SEMUA nama kategori bertanda sama.
+- WhatsApp (variasi A): Kekuatan "IASS PP (05:00 - 17:00) WIB | masuk 3 Nov"; Penempatan "2. SYARIF MULYANSYAH (05:00–17:00 | masuk 3 Nov)".
+  Kata/format diambil dari fungsi yang sama dengan PDF (`AVS_ketHari`).
+Dibaca dari tanda yang sudah tersimpan di laporan, jadi laporan Malam lama yang dibuat dengan Isi dari Jadwal ikut terbarui. Berlaku juga di
+Rekap PDF, lampiran Log Book, unduhan PDF Pantau Laporan, dan teks WA laporan tersimpan. Belum diterapkan di tampilan Lihat.
 
 ## Rekap PDF pada Laporan Tersimpan (Personel, Fasilitas, Log Book) — SELESAI 6 Des 2026
 Tombol "⬇ Rekap PDF (N laporan)" di bilah filter Laporan Tersimpan tiga halaman (modul baru `rekap-laporan-pdf.js`, cache sw v23).

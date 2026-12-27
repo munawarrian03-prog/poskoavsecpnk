@@ -50,15 +50,15 @@
   const TH = 'text-align:left;font-size:7pt;font-weight:800;color:#8A94A6;text-transform:uppercase;padding:5px 6px;border-bottom:1px solid #E1E6EF;background:#F6F8FB';
   const TD = 'padding:5px 6px;border-bottom:1px solid #F1F4F8';
   /* Keterangan hari untuk personel dinas Malam yang bertanda (field `tag` di daftar kategori, diisi "Isi dari Jadwal"):
-     'masuk esok, sebelum 08:00' -> "esok, <tgl+1>"; 'pulang HH:MM' (dinas pagi pulang lewat 20:00) -> "hari ini, <tgl>".
+     'masuk esok, sebelum 08:00' -> "masuk <tgl+1>"; 'pulang HH:MM' (dinas pagi pulang lewat 20:00) -> "masuk <tgl>".
      Personel malam biasa dan laporan tanpa tanda tidak diberi keterangan (tampilan lama). */
   const BLN_PENDEK = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
   function ketHari(tag, tanggal) {
     const t = String(tag || ''), m = String(tanggal || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
     if (!m || !t) return '';
     const d = new Date(+m[1], +m[2] - 1, +m[3]);
-    if (/masuk esok/i.test(t)) { d.setDate(d.getDate() + 1); return `esok, ${d.getDate()} ${BLN_PENDEK[d.getMonth()]}`; }
-    if (/^pulang/i.test(t)) return `hari ini, ${d.getDate()} ${BLN_PENDEK[d.getMonth()]}`;
+    if (/masuk esok/i.test(t)) { d.setDate(d.getDate() + 1); return `masuk ${d.getDate()} ${BLN_PENDEK[d.getMonth()]}`; }
+    if (/^pulang/i.test(t)) return `masuk ${d.getDate()} ${BLN_PENDEK[d.getMonth()]}`;
     return '';
   }
   function petaTag(kat) {
@@ -72,6 +72,8 @@
     const ks = d.map((x) => ketHari(x && x.tag, tanggal));
     return ks.every((v) => v && v === ks[0]) ? ks[0] : '';
   }
+  // Dipakai juga oleh teks WhatsApp (laporan-personel.html) supaya kata/format keterangan SAMA PERSIS dengan PDF.
+  root.AVS_ketHari = { ket: ketHari, peta: petaTag, kategori: ketKategori };
   // Lebar kolom tabel Kekuatan (Kategori, Jumlah, Hadir, Kurang, Keterangan, dalam %).
   const W1 = 28, W2 = 10, W3 = 10, W4 = 10, W5 = 42;
 

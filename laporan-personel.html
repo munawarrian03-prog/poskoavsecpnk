@@ -821,6 +821,9 @@ function getPembuatLaporanInfo(posPen, format) {
 
 function generateReportTextFromData(tanggal, shift, regu, kat, pos) {
   const info = hitungData(kat, pos);
+  // Keterangan hari dinas Malam (variasi A): sama dengan PDF -- "masuk 3 Nov" untuk personel bertanda; lihat personel-pdf.js (AVS_ketHari).
+  const KH = window.AVS_ketHari, tagPeta = KH ? KH.peta(kat) : {};
+  const ketOrang = (p) => (KH ? KH.ket(tagPeta[normNama(p.nama)], tanggal) : '');
   let t = `*LAPORAN KEKUATAN & PENEMPATAN PERSONEL AVSEC BANDARA SUPADIO*\n\n`;
   t += `Hari/Tgl: ${formatTanggalIndo(tanggal)}\nShift : ${shift || '-'}\nRegu : ${regu || '-'}\n\n`;
   t += `*KEKUATAN PERSONEL:*\n\n`;
@@ -829,7 +832,8 @@ function generateReportTextFromData(tanggal, shift, regu, kat, pos) {
     let ket = '-Nihil';
     if (r.krg > 0) ket = r.valid.map((p) => `- ${rapikan(p.nama)} (${alasanText(p)})`).join('\n');
     else if (r.jml > 0) ket = 'Lengkap';
-    t += `${labelKategori(r.k)}\nJumlah : ${r.jml}\nHadir : ${r.hdr}\nKurang : ${r.krg || '-'}\nKeterangan :\n${ket}\n\n`;
+    const khKat = KH ? KH.kategori(r.k, tanggal) : '';
+    t += `${labelKategori(r.k)}${khKat ? ' | ' + khKat : ''}\nJumlah : ${r.jml}\nHadir : ${r.hdr}\nKurang : ${r.krg || '-'}\nKeterangan :\n${ket}\n\n`;
   });
   const rHadir = rincianHadirWaktu(kat, shift);
   if (rHadir.length) rHadir.forEach((r) => { t += `*TOTAL HADIR ${r.jumlah} PERSONEL (${r.mulai} - ${r.selesai})*\n`; });
@@ -838,7 +842,7 @@ function generateReportTextFromData(tanggal, shift, regu, kat, pos) {
   info.posRows.forEach((r) => {
     t += `*${AVS.namaPosPersonelTerbaru(r.p.id, r.p.name)}*\n`;
     if (!r.valid.length) t += `- Nihil\n\n`;
-    else { r.valid.forEach((p, i) => { t += `${i + 1}. ${rapikan(p.nama)}${p.peran ? ' ' + p.peran : ''}${p.jam ? ' (' + p.jam + ')' : ''}\n`; }); t += `\n`; }
+    else { r.valid.forEach((p, i) => { const kh = ketOrang(p), tambah = p.jam ? (kh ? ` (${p.jam} | ${kh})` : ` (${p.jam})`) : (kh ? ` (${kh})` : ''); t += `${i + 1}. ${rapikan(p.nama)}${p.peran ? ' ' + p.peran : ''}${tambah}\n`; }); t += `\n`; }
   });
   const rPenempatan = rincianPenempatanWaktu(pos, kat, shift);
   if (rPenempatan.length) rPenempatan.forEach((r) => { t += `*TOTAL PENEMPATAN ${r.jumlah} PERSONEL (${r.mulai} - ${r.selesai})*\n`; });
