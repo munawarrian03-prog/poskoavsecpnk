@@ -1,6 +1,7 @@
 /* =====================================================
    UCAPAN HARI BESAR (pop up di Beranda).
-   Tampil SATU KALI per perangkat pada tanggal yang terdaftar di UCAPAN di bawah, setelah pengguna berhasil masuk.
+   Tampil pada tanggal yang terdaftar di UCAPAN di bawah, SETIAP KALI pengguna selesai mengetik password dan masuk (penanda 'avsUcapanBaru' dari akses.js).
+   Muat ulang halaman tanpa login baru tidak memunculkannya lagi.
    Tanggal dibaca dari jam perangkat (waktu setempat). Di luar tanggal itu tidak ada yang tampil.
    Menambah ucapan baru: tambah satu baris di UCAPAN (tanggal "YYYY-MM-DD", judul, pesan).
    ===================================================== */
@@ -16,9 +17,8 @@
   const pad = (n) => String(n).padStart(2, '0');
   const hariIni = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const kunciDilihat = (t) => 'avsUcapanDilihat_' + t;
-  function sudahDilihat(t) { try { return localStorage.getItem(kunciDilihat(t)) === '1'; } catch (e) { return false; } }
-  function tandaiDilihat(t) { try { localStorage.setItem(kunciDilihat(t), '1'); } catch (e) { /* abaikan */ } }
+  const barusajaLogin = () => { try { return sessionStorage.getItem('avsUcapanBaru') === '1'; } catch (e) { return false; } };
+  const hapusPenanda = () => { try { sessionStorage.removeItem('avsUcapanBaru'); } catch (e) { /* abaikan */ } };
 
   function tampilkan(u) {
     if (document.getElementById('ucapanOv')) return;
@@ -38,7 +38,7 @@
 <button type="button" id="ucapanTutup" style="height:40px;padding:0 28px;border:0;border-radius:10px;background:#157A82;color:#fff;font:800 13px Montserrat,Inter,Arial,sans-serif;cursor:pointer">Terima kasih</button>
 </div></div>`;
     document.body.appendChild(el);
-    const tutup = () => { tandaiDilihat(u.tanggal); el.remove(); document.removeEventListener('keydown', tekan); };
+    const tutup = () => { el.remove(); document.removeEventListener('keydown', tekan); };
     const tekan = (e) => { if (e.key === 'Escape') tutup(); };
     el.querySelector('#ucapanTutup').onclick = tutup;
     el.addEventListener('click', (e) => { if (e.target === el) tutup(); });
@@ -48,14 +48,14 @@
 
   function mulai() {
     const u = UCAPAN.find((x) => x.tanggal === hariIni());
-    if (!u || sudahDilihat(u.tanggal)) return;
-    // Tunggu sampai pengguna berhasil masuk (layar masuk selesai), maksimal 15 menit.
-    let cek = 0;
-    const t = setInterval(() => {
-      cek++;
+    if (!u) return;
+    // Cek tiap 0,5 detik: begitu ada penanda "baru login", pengguna sudah masuk, dan layar masuk sudah hilang -> tampilkan lalu hapus penanda.
+    // Pemeriksaan hanya berjalan pada tanggal ucapan, jadi tidak membebani hari lain.
+    setInterval(() => {
+      if (!barusajaLogin()) return;
       const masuk = typeof root.AVS_PERAN === 'function' && root.AVS_PERAN() && !document.getElementById('gerbangPin');
-      if (masuk) { clearInterval(t); tampilkan(u); }
-      else if (cek > 1800) clearInterval(t);
+      if (!masuk) return;
+      hapusPenanda(); tampilkan(u);
     }, 500);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mulai); else mulai();

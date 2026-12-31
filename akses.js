@@ -134,6 +134,7 @@ ${tampilkanGanti ? '<button id="gerbangBtnGanti" style="width:100%;height:30px;m
       const pin = document.getElementById('gerbangPin').value.trim();
       if (pin !== pinAktif(peran)) { document.getElementById('gerbangErr').textContent = 'Password salah. Coba lagi.'; return; }
       tulisSesi(peran);
+      try { sessionStorage.setItem('avsUcapanBaru', '1'); } catch (e) { /* abaikan */ }   // penanda "baru login" untuk pop up ucapan (ucapan.js)
       ov.remove();
       pasangPemantauAktivitas();
       if (keBeranda()) return; // selalu mulai dari Beranda setelah login
