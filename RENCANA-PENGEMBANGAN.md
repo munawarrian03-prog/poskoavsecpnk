@@ -12,6 +12,13 @@ dikerjakan, sudah ada jejak diskusi & keputusannya di sini.
 
 ---
 
+## Pop up ucapan Tahun Baru 2027 dan perbaikan tanggal "Shift Sebelumnya" — SELESAI 31 Des 2026
+- `ucapan.js` (baru, dimuat di `index.html`; cache sw v30): pop up "Selamat Tahun Baru 2027" di Beranda pada **1 Januari 2027** (tanggal perangkat), setelah pengguna berhasil
+  masuk, satu kali per perangkat (kunci `avsUcapanDilihat_2027-01-01`); tutup dengan tombol, klik di luar, atau Esc. Di luar tanggal itu tidak tampil. Ucapan baru
+  cukup menambah satu baris di daftar `UCAPAN`.
+- Bug ditemukan saat menguji: label kartu "Shift Sebelumnya" di Beranda menulis tanggal akhir shift Malam dengan menambah 1 pada hari tanpa memperhitungkan akhir bulan
+  (mis. "31/12/2026 – 32/12/2026", pada 30 hari-bulan "31/11"). Diperbaiki di `data.js` (`shiftSebelumnya`): kini "31/12/2026 – 01/01/2027". Terjadi tiap pergantian bulan.
+
 ## Halaman awal (gerbang masuk): istilah "PIN" menjadi "Password" — SELESAI 31 Des 2026
 `akses.js` (cache sw v28). Layar masuk Posko/Admin kini bertulis "Masukkan Password untuk melanjutkan", placeholder "Password", pesan galat
 "Password salah. Coba lagi."; kolom tidak lagi memakai papan angka (`inputmode="numeric"`) karena password cadangan memuat huruf. Nilai dan cara

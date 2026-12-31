@@ -1,5 +1,5 @@
 // Naikkan versi ini setiap kali file aplikasi diubah agar browser memperbarui cache
-const CACHE_NAME = 'kekuatan-app-v29';
+const CACHE_NAME = 'kekuatan-app-v30';
 
 // Aset yang disimpan agar aplikasi tetap jalan saat offline
 const ASSETS_TO_CACHE = [
@@ -22,6 +22,7 @@ const ASSETS_TO_CACHE = [
   './akses.js',
   './sync.js',
   './beranda.js',
+  './ucapan.js',
   './rekap.js',
   './rekap-pdf.js',
   './personel.js',

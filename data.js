@@ -147,7 +147,7 @@
       const base = new Date(hariIni.getFullYear(), hariIni.getMonth(), hariIni.getDate() - back);
       const y = base.getFullYear(), m = base.getMonth(), d = base.getDate();
       cand.push({ y, m, d, shift: 'Pagi', shiftLabel: 'Pagi (08:00 - 20:00) WIB', akhir: new Date(y, m, d, 20, 0, 0).getTime(), tanggal: fmtISO(y, m, d), tanggalAkhir: fmtISO(y, m, d) });
-      cand.push({ y, m, d, shift: 'Malam', shiftLabel: 'Malam (20:00 - 08:00) WIB', akhir: new Date(y, m, d + 1, 8, 0, 0).getTime(), tanggal: fmtISO(y, m, d), tanggalAkhir: fmtISO(y, m, d + 1) });
+      cand.push({ y, m, d, shift: 'Malam', shiftLabel: 'Malam (20:00 - 08:00) WIB', akhir: new Date(y, m, d + 1, 8, 0, 0).getTime(), tanggal: fmtISO(y, m, d), tanggalAkhir: (() => { const n = new Date(y, m, d + 1); return fmtISO(n.getFullYear(), n.getMonth(), n.getDate()); })() });   // d+1 bisa melewati akhir bulan/tahun (mis. 31 Des -> 1 Jan)
     }
     const lewat = cand.filter((c) => c.akhir <= now).sort((a, b) => b.akhir - a.akhir);
     return lewat[0] || null;
