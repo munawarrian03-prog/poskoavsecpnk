@@ -104,7 +104,7 @@
     const label = peran.charAt(0).toUpperCase() + peran.slice(1);
     // Tombol "Ganti PIN" khusus Admin (lihat akses.js: AVS_bukaGantiPin/AVS_gantiPin) --
     // Posko tidak melihat tombol ini.
-    const btnGantiPin = peran === 'admin' ? `<button type="button" class="prof-ganti-pin" onclick="AVS_bukaGantiPin()">${AVS.svg(IC.kunci)}Ganti PIN</button>` : '';
+    const btnGantiPin = peran === 'admin' ? `<button type="button" class="prof-ganti-pin" onclick="AVS_bukaGantiPin()">${AVS.svg(IC.kunci)}Ganti Password</button>` : '';
     return `<div class="prof-wrap"><button type="button" class="prof-btn" title="Akun">${AVS.svg(IC.user)}</button>
 <div class="prof-dd"><div class="prof-info"><div class="prof-peran">${AVS.esc(label)}</div><div class="prof-ket">Sedang login</div></div>
 ${btnGantiPin}<button type="button" class="prof-keluar" onclick="AVS_KELUAR()">${AVS.svg(IC.keluar)}Keluar</button></div></div>`;

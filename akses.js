@@ -39,10 +39,10 @@
   // poskoBaru/adminBaru boleh dikosongkan salah satu (tidak diubah); minimal satu harus diisi.
   root.AVS_gantiPin = async function (poskoBaru, adminBaru) {
     if (typeof root.AVS_SYNC === 'undefined' || !root.AVS_SYNC.aktif()) {
-      return { ok: false, error: 'Perlu koneksi ke server untuk mengganti PIN. Pastikan terhubung ke internet lalu coba lagi.' };
+      return { ok: false, error: 'Perlu koneksi ke server untuk mengganti password. Pastikan terhubung ke internet lalu coba lagi.' };
     }
     poskoBaru = (poskoBaru || '').trim(); adminBaru = (adminBaru || '').trim();
-    if (!poskoBaru && !adminBaru) return { ok: false, error: 'Isi minimal salah satu PIN baru.' };
+    if (!poskoBaru && !adminBaru) return { ok: false, error: 'Isi minimal salah satu password baru.' };
     try {
       const sekarang = (await root.AVS_SYNC.ambilSemua('pengaturan')).find((x) => x && x.id === 'pin') || {};
       const now = new Date().toISOString();
@@ -168,14 +168,14 @@ ${tampilkanGanti ? '<button id="gerbangBtnGanti" style="width:100%;height:30px;m
     el.className = 'modal-overlay'; el.style.display = 'flex';
     el.innerHTML = `
 <div class="modal-container" style="max-width:380px">
-<div class="modal-header"><span class="modal-title">GANTI PIN</span><button type="button" class="modal-close" id="gpTutup1">✕</button></div>
+<div class="modal-header"><span class="modal-title">GANTI PASSWORD</span><button type="button" class="modal-close" id="gpTutup1">✕</button></div>
 <div class="modal-body">
 <div style="font-size:11.5px;color:#5C6675;font-weight:600;line-height:1.5;margin-bottom:14px;background:#fff;border:1px solid #E3E8F0;border-radius:8px;padding:10px 12px">Perubahan disimpan ke server dan berlaku untuk semua perangkat begitu sinkron. Kosongkan field yang tidak ingin diubah.</div>
 <div style="background:#fff;border:1px solid #E3E8F0;border-radius:10px;padding:14px">
-<label style="display:block;font-size:10.5px;font-weight:800;color:#8A94A6;text-transform:uppercase;letter-spacing:.4px;margin-bottom:5px">PIN Posko Baru</label>
-<input id="gpPosko" type="password" inputmode="numeric" placeholder="Kosongkan jika tidak diubah" style="width:100%;height:38px;padding:0 12px;border:1px solid #D7DEE8;border-radius:8px;font-size:13px;font-weight:700;color:#10243D;margin-bottom:14px;box-sizing:border-box">
-<label style="display:block;font-size:10.5px;font-weight:800;color:#8A94A6;text-transform:uppercase;letter-spacing:.4px;margin-bottom:5px">PIN Admin Baru</label>
-<input id="gpAdmin" type="password" inputmode="numeric" placeholder="Kosongkan jika tidak diubah" style="width:100%;height:38px;padding:0 12px;border:1px solid #D7DEE8;border-radius:8px;font-size:13px;font-weight:700;color:#10243D;box-sizing:border-box">
+<label style="display:block;font-size:10.5px;font-weight:800;color:#8A94A6;text-transform:uppercase;letter-spacing:.4px;margin-bottom:5px">Password Posko Baru</label>
+<input id="gpPosko" type="password" autocomplete="new-password" placeholder="Kosongkan jika tidak diubah" style="width:100%;height:38px;padding:0 12px;border:1px solid #D7DEE8;border-radius:8px;font-size:13px;font-weight:700;color:#10243D;margin-bottom:14px;box-sizing:border-box">
+<label style="display:block;font-size:10.5px;font-weight:800;color:#8A94A6;text-transform:uppercase;letter-spacing:.4px;margin-bottom:5px">Password Admin Baru</label>
+<input id="gpAdmin" type="password" autocomplete="new-password" placeholder="Kosongkan jika tidak diubah" style="width:100%;height:38px;padding:0 12px;border:1px solid #D7DEE8;border-radius:8px;font-size:13px;font-weight:700;color:#10243D;box-sizing:border-box">
 </div>
 <div id="gpErr" style="display:none;background:#FBE9E7;border:1px solid #F3C6C0;color:#A82F24;font-size:11.5px;font-weight:700;border-radius:8px;padding:9px 12px;margin-top:12px"></div>
 </div>
@@ -194,7 +194,7 @@ ${tampilkanGanti ? '<button id="gerbangBtnGanti" style="width:100%;height:30px;m
       const hasil = await root.AVS_gantiPin(posko, admin);
       btn.disabled = false; btn.textContent = 'Simpan';
       if (!hasil.ok) { err.textContent = hasil.error; err.style.display = 'block'; return; }
-      el.querySelector('.modal-body').innerHTML = `<div style="text-align:center;padding:12px 4px"><div style="font-size:30px;line-height:1;margin-bottom:8px">✅</div><div style="font-size:13px;font-weight:800;color:#10243D;margin-bottom:4px">PIN berhasil diperbarui</div><div style="font-size:11px;color:#8A94A6;font-weight:600">Berlaku di perangkat ini sekarang, dan di perangkat lain begitu sinkron.</div></div>`;
+      el.querySelector('.modal-body').innerHTML = `<div style="text-align:center;padding:12px 4px"><div style="font-size:30px;line-height:1;margin-bottom:8px">✅</div><div style="font-size:13px;font-weight:800;color:#10243D;margin-bottom:4px">Password berhasil diperbarui</div><div style="font-size:11px;color:#8A94A6;font-weight:600">Berlaku di perangkat ini sekarang, dan di perangkat lain begitu sinkron.</div></div>`;
       el.querySelector('.modal-footer').innerHTML = '<button type="button" class="btn-info" id="gpSelesai">Selesai</button>';
       el.querySelector('#gpSelesai').onclick = tutup;
     };

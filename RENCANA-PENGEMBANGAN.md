@@ -15,7 +15,8 @@ dikerjakan, sudah ada jejak diskusi & keputusannya di sini.
 ## Halaman awal (gerbang masuk): istilah "PIN" menjadi "Password" — SELESAI 31 Des 2026
 `akses.js` (cache sw v28). Layar masuk Posko/Admin kini bertulis "Masukkan Password untuk melanjutkan", placeholder "Password", pesan galat
 "Password salah. Coba lagi."; kolom tidak lagi memakai papan angka (`inputmode="numeric"`) karena password cadangan memuat huruf. Nilai dan cara
-kerja tidak berubah. Belum diubah (istilah masih "PIN"): tombol dan jendela "Ganti PIN" milik Admin serta komentar di kode.
+kerja tidak berubah. Lanjutan (31 Des 2026, cache sw v29): menu akun Admin kini "Ganti Password", jendelanya "GANTI PASSWORD" dengan kolom "Password Posko Baru"/"Password Admin Baru", pesan galat dan
+sukses ikut memakai kata password. Nama internal (fungsi, kunci penyimpanan `avsPinCache`, record server `pin`) sengaja TIDAK diubah agar data lama tetap terbaca.
 
 ## Excel Januari 2027: penyesuaian kode — SELESAI 31 Des 2026
 Dianalisis dengan importer asli (62/62 shift terbentuk, tanpa galat). Perbaikan kode (cache sw v27):
