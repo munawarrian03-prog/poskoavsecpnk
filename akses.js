@@ -124,15 +124,15 @@
 <div style="background:#fff;border-radius:16px;padding:32px 36px;width:320px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.4)">
 <img src="Logo/AVS-512.png" style="width:200px;height:200px;margin-bottom:10px">
 <div style="font-size:15px;font-weight:800;color:#10243D;margin-bottom:2px">${judul}</div>
-<div style="font-size:11px;color:#8A94A6;font-weight:600;margin-bottom:18px">Masukkan PIN untuk melanjutkan</div>
-<input id="gerbangPin" type="password" inputmode="numeric" placeholder="PIN" style="width:100%;height:42px;border:1px solid #D7DEE8;border-radius:8px;text-align:center;font-size:18px;letter-spacing:6px;font-weight:800;color:#10243D">
+<div style="font-size:11px;color:#8A94A6;font-weight:600;margin-bottom:18px">Masukkan Password untuk melanjutkan</div>
+<input id="gerbangPin" type="password" autocomplete="off" placeholder="Password" style="width:100%;height:42px;border:1px solid #D7DEE8;border-radius:8px;text-align:center;font-size:18px;letter-spacing:6px;font-weight:800;color:#10243D">
 <div id="gerbangErr" style="color:#A82F24;font-size:11px;font-weight:700;margin-top:8px;min-height:14px"></div>
 <button id="gerbangBtn" style="width:100%;height:38px;margin-top:10px;border:none;border-radius:8px;background:#157A82;color:#fff;font-weight:800;font-size:12.5px;cursor:pointer">Masuk</button>
 ${tampilkanGanti ? '<button id="gerbangBtnGanti" style="width:100%;height:30px;margin-top:8px;border:none;background:none;color:#8A94A6;font-weight:700;font-size:11px;cursor:pointer">&lsaquo; Pilih peran lain</button>' : ''}
 </div>`);
     const coba = () => {
       const pin = document.getElementById('gerbangPin').value.trim();
-      if (pin !== pinAktif(peran)) { document.getElementById('gerbangErr').textContent = 'PIN salah. Coba lagi.'; return; }
+      if (pin !== pinAktif(peran)) { document.getElementById('gerbangErr').textContent = 'Password salah. Coba lagi.'; return; }
       tulisSesi(peran);
       ov.remove();
       pasangPemantauAktivitas();

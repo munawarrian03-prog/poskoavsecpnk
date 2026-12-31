@@ -12,6 +12,11 @@ dikerjakan, sudah ada jejak diskusi & keputusannya di sini.
 
 ---
 
+## Halaman awal (gerbang masuk): istilah "PIN" menjadi "Password" — SELESAI 31 Des 2026
+`akses.js` (cache sw v28). Layar masuk Posko/Admin kini bertulis "Masukkan Password untuk melanjutkan", placeholder "Password", pesan galat
+"Password salah. Coba lagi."; kolom tidak lagi memakai papan angka (`inputmode="numeric"`) karena password cadangan memuat huruf. Nilai dan cara
+kerja tidak berubah. Belum diubah (istilah masih "PIN"): tombol dan jendela "Ganti PIN" milik Admin serta komentar di kode.
+
 ## Excel Januari 2027: penyesuaian kode — SELESAI 31 Des 2026
 Dianalisis dengan importer asli (62/62 shift terbentuk, tanpa galat). Perbaikan kode (cache sw v27):
 - Kelompok **"ADM PAS"** (Excel Januari menulis tanpa "ID") kini ikut diabaikan (`jadwal-sumber.js`: GRUP_DIABAIKAN + 'ADMPAS'). Sebelumnya TITIN (OH, 19 hari)
