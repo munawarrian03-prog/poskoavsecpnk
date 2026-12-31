@@ -21,7 +21,10 @@ dikerjakan, sudah ada jejak diskusi & keputusannya di sini.
 - WhatsApp (variasi A): Kekuatan "IASS PP (05:00 - 17:00) WIB | masuk 3 Nov"; Penempatan "2. SYARIF MULYANSYAH (05:00–17:00 | masuk 3 Nov)".
   Kata/format diambil dari fungsi yang sama dengan PDF (`AVS_ketHari`).
 Dibaca dari tanda yang sudah tersimpan di laporan, jadi laporan Malam lama yang dibuat dengan Isi dari Jadwal ikut terbarui. Berlaku juga di
-Rekap PDF, lampiran Log Book, unduhan PDF Pantau Laporan, dan teks WA laporan tersimpan. Belum diterapkan di tampilan Lihat.
+Rekap PDF, lampiran Log Book, unduhan PDF Pantau Laporan, dan teks WA laporan tersimpan.
+- Halaman web (cache sw v26, 31 Des 2026): tanda kuning di form (kategori dan tiap nama) kini memuat tanggal masuk: "masuk 3 Nov, sebelum 08:00"
+  (masuk esok) dan "masuk 2 Nov, pulang 21:00" (kelompok masuk jam 09:00); tampilan Lihat dan pratinjau Pantau Laporan memberi keterangan
+  "masuk 3 Nov"/"masuk 2 Nov" di samping jam nama yang bertanda. Fungsi `tagTampil` (laporan-personel.html) memakai `AVS_ketHari` yang sama dengan PDF/WA.
 
 ## Rekap PDF pada Laporan Tersimpan (Personel, Fasilitas, Log Book) — SELESAI 6 Des 2026
 Tombol "⬇ Rekap PDF (N laporan)" di bilah filter Laporan Tersimpan tiga halaman (modul baru `rekap-laporan-pdf.js`, cache sw v23).

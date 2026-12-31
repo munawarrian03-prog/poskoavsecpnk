@@ -398,6 +398,13 @@ const hitung = () => {
   return info;
 };
 // A2: isi laporan berasal dari jadwal tanggal/shift tertentu; peringatkan bila Tanggal/Shift laporan kini berbeda.
+// Teks tanda di web (form & Lihat): tambahkan tanggal masuk, kata sama dgn PDF/WhatsApp (AVS_ketHari di personel-pdf.js).
+// 'masuk esok, sebelum 08:00' -> 'masuk 3 Nov, sebelum 08:00'; 'pulang 21:00' -> 'masuk 2 Nov, pulang 21:00'.
+function tagTampil(tag, tanggal) {
+  const kh = window.AVS_ketHari ? window.AVS_ketHari.ket(tag, tanggal) : '';
+  if (!kh) return tag;
+  return /masuk esok/i.test(tag) ? `${kh}, sebelum 08:00` : `${kh}, ${tag}`;
+}
 function jadwalTidakSesuai() {
   if (!jadwalTerapan) return '';
   const t = $('tanggal').value, sh = $('shift').value;
@@ -586,7 +593,7 @@ ${inputNama}
   // Mode jadwal: kategori punya `daftar` nama -> Jumlah = banyaknya nama (tidak diketik), tiap nama punya pilihan pos.
   const modeJadwal = Array.isArray(k.daftar);
   const belum = modeJadwal ? daftarBelumDitempatkan(k) : [];
-  const tags = modeJadwal ? [...new Set(k.daftar.map((x) => x.tag).filter(Boolean))] : [];
+  const tags = modeJadwal ? [...new Set(k.daftar.map((x) => x.tag).filter(Boolean).map((t) => tagTampil(t, $('tanggal').value)))] : [];
   const sub = modeJadwal ? ` · ${belum.length ? belum.length + ' belum ditempatkan' : 'semua sudah ditempatkan/tidak hadir ✓'}` : '';
   const tagHtml = tags.length ? ` <span class="kt-tag">${tags.map(esc).join(', ')}</span>` : '';
   const jmlInput = modeJadwal
@@ -599,7 +606,7 @@ ${inputNama}
     pilih = `<div class="abs-pick"><select id="ap_${k.id}">${belum.map(({ x }) => `<option value="${esc(x.nama)}">${esc(x.nama)}</option>`).join('')}</select><button type="button" onclick="tandaiTidakHadir('${k.id}')">Tandai tidak hadir</button><button type="button" class="b" onclick="bukaAbsenPicker('${k.id}')">Batal</button></div>`;
   }
   const daftarHtml = modeJadwal && belum.length
-    ? `<ul class="dft">${belum.map(({ x, idx }, n) => `<li><span class="n">${n + 1}.</span><span class="who"><b>${esc(x.nama)}</b>${x.peran ? `<small>${esc(x.peran)}</small>` : ''}${x.tag ? `<small class="tg">${esc(x.tag)}</small>` : ''}</span><select onchange="tempatkanDariKategori('${k.id}',${idx},this.value)" aria-label="Pos untuk ${esc(x.nama)}"><option value="">— pilih pos —</option>${opsiPos}</select></li>`).join('')}</ul>` : '';
+    ? `<ul class="dft">${belum.map(({ x, idx }, n) => `<li><span class="n">${n + 1}.</span><span class="who"><b>${esc(x.nama)}</b>${x.peran ? `<small>${esc(x.peran)}</small>` : ''}${x.tag ? `<small class="tg">${esc(tagTampil(x.tag, $('tanggal').value))}</small>` : ''}</span><select onchange="tempatkanDariKategori('${k.id}',${idx},this.value)" aria-label="Pos untuk ${esc(x.nama)}"><option value="">— pilih pos —</option>${opsiPos}</select></li>`).join('')}</ul>` : '';
   return `
 <div class="kat-card" data-cid="${k.id}">
 <div class="kt-row">
@@ -962,8 +969,9 @@ function togglePratinjau(force) {
 }
 
 /* ---------- Laci "Lihat" (tampilan web hanya-baca, tidak dapat diubah) ---------- */
-function renderLihatHTML(kat, pos, shift) {
+function renderLihatHTML(kat, pos, shift, tanggal) {
   const info = hitungData(kat, pos);
+  const KH = window.AVS_ketHari, tagPeta = KH ? KH.peta(kat) : {};   // keterangan masuk dinas Malam (bertanda)
   const pb = getPembuatLaporanInfo(pos, 'text');
   let html = info.rows.map((row) => {
     const judul = `${esc(labelKategori(row.k))} &mdash; Jumlah ${row.jml} &bull; Hadir ${row.hdr} &bull; Kurang ${row.krg || 0}`;
@@ -978,7 +986,7 @@ function renderLihatHTML(kat, pos, shift) {
     : `<div class="lihat-total">TOTAL HADIR: <b>${info.totalHadir}</b> PERSONEL</div>`;
   html += info.posRows.map((row) => {
     const isi = row.valid.length
-      ? row.valid.map((p) => `<div class="lb-auto-item"><span>${esc(rapikan(p.nama))}${p.peran ? ` <small style="color:#8A94A6;font-weight:600">${esc(p.peran)}</small>` : ''}${p.jam ? ` <small style="color:#157A82;font-weight:700">${esc(p.jam)}</small>` : ''}</span></div>`).join('')
+      ? row.valid.map((p) => `<div class="lb-auto-item"><span>${esc(rapikan(p.nama))}${p.peran ? ` <small style="color:#8A94A6;font-weight:600">${esc(p.peran)}</small>` : ''}${p.jam ? ` <small style="color:#157A82;font-weight:700">${esc(p.jam)}</small>` : ''}${(KH && KH.ket(tagPeta[normNama(p.nama)], tanggal)) ? ` <small style="color:#8A5A0C;font-weight:700">${esc(KH.ket(tagPeta[normNama(p.nama)], tanggal))}</small>` : ''}</span></div>`).join('')
       : '<div class="lihat-empty">Nihil.</div>';
     return `<div class="lb-auto"><div class="t"><i></i>${esc(AVS.namaPosPersonelTerbaru(row.p.id, row.p.name))} &mdash; ${row.valid.length} orang</div>${isi}</div>`;
   }).join('') || '<div class="lihat-empty">Belum ada pos penempatan.</div>';
@@ -992,12 +1000,12 @@ function renderLihatHTML(kat, pos, shift) {
 function bukaLihat(id) {
   const r = getReports().find((x) => x.id === id); if (!r) return;
   $('lihatSub').textContent = `Regu ${r.regu || '-'} • ${(r.shift || '').split(' (')[0]} • ${formatTanggalIndo(r.tanggal)}`;
-  $('lihatIsi').innerHTML = renderLihatHTML(r.kategoriKekuatan, r.posPenempatan, r.shift);
+  $('lihatIsi').innerHTML = renderLihatHTML(r.kategoriKekuatan, r.posPenempatan, r.shift, r.tanggal);
   togglePratinjau(false); tutupRiwayat(); $('drawerLihat').classList.add('open');
 }
 function bukaLihatDraft() {
   $('lihatSub').textContent = `Regu ${$('regu').value || '-'} • ${($('shift').value || '').split(' (')[0]} • ${$('tanggal').value ? formatTanggalIndo($('tanggal').value) : '-'} • (draf belum disimpan)`;
-  $('lihatIsi').innerHTML = renderLihatHTML(kategoriKekuatan, posPenempatan, $('shift').value);
+  $('lihatIsi').innerHTML = renderLihatHTML(kategoriKekuatan, posPenempatan, $('shift').value, $('tanggal').value);
   togglePratinjau(false); tutupRiwayat(); $('drawerLihat').classList.add('open');
 }
 function tutupLihat() { $('drawerLihat').classList.remove('open'); }

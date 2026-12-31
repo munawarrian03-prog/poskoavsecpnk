@@ -139,6 +139,7 @@ function rincianPenempatanWaktu(pos, kat, shift) {
 // Porting renderLihatHTML(kat, pos, shift) dari laporan-personel.html.
 function renderLihatPersonel(r) {
   const kat = r.kategoriKekuatan || [], pos = r.posPenempatan || [];
+  const KH = window.AVS_ketHari, tagPeta = KH ? KH.peta(kat) : {};   // keterangan masuk dinas Malam (sama dgn laporan-personel.html)
   let totalHadir = 0, totalPenempatan = 0;
   let html = kat.map((k) => {
     const valid = (k.absen || []).filter(adaNama);
@@ -159,7 +160,7 @@ function renderLihatPersonel(r) {
     const valid = (p.personel || []).filter(adaNama);
     totalPenempatan += valid.filter((x) => x.jenis !== 'penggantian').length;
     const isi = valid.length
-      ? valid.map((x) => `<div class="lb-auto-item"><span>${esc(rapikan(x.nama))}${x.peran ? ` <small style="color:#8A94A6;font-weight:600">${esc(x.peran)}</small>` : ''}${x.jam ? ` <small style="color:#157A82;font-weight:700">${esc(x.jam)}</small>` : ''}</span></div>`).join('')
+      ? valid.map((x) => `<div class="lb-auto-item"><span>${esc(rapikan(x.nama))}${x.peran ? ` <small style="color:#8A94A6;font-weight:600">${esc(x.peran)}</small>` : ''}${x.jam ? ` <small style="color:#157A82;font-weight:700">${esc(x.jam)}</small>` : ''}${(KH && KH.ket(tagPeta[rapikan(x.nama).toUpperCase()], r.tanggal)) ? ` <small style="color:#8A5A0C;font-weight:700">${esc(KH.ket(tagPeta[rapikan(x.nama).toUpperCase()], r.tanggal))}</small>` : ''}</span></div>`).join('')
       : '<div class="lihat-empty">Nihil.</div>';
     return `<div class="lb-auto"><div class="t"><i></i>${esc(AVS.namaPosPersonelTerbaru(p.id, p.name))} &mdash; ${valid.length} orang</div>${isi}</div>`;
   }).join('') || '<div class="lihat-empty">Belum ada pos penempatan.</div>';
