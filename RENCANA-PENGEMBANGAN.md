@@ -12,6 +12,16 @@ dikerjakan, sudah ada jejak diskusi & keputusannya di sini.
 
 ---
 
+## Excel Januari 2027: penyesuaian kode — SELESAI 31 Des 2026
+Dianalisis dengan importer asli (62/62 shift terbentuk, tanpa galat). Perbaikan kode (cache sw v27):
+- Kelompok **"ADM PAS"** (Excel Januari menulis tanpa "ID") kini ikut diabaikan (`jadwal-sumber.js`: GRUP_DIABAIKAN + 'ADMPAS'). Sebelumnya TITIN (OH, 19 hari)
+  muncul sebagai kategori tanpa nama "IASS · OH 07:30-16:30" dan terhitung di jumlah personel. Kini 0 kategori tanpa nama, TITIN tercatat sebagai diabaikan.
+- Nama **HIKMAH** dihapus dari kode atas permintaan pengguna: `personel.js` (daftar nama dan ALIAS_NAMA kini kosong) dan alias Rekap di `data.js`.
+  Akibat: laporan lama yang memuat HIKMAH N / HIKMAH NURZAMAN tampil sebagai nama masing-masing di Rekap (tidak digabung lagi).
+Temuan sisi Excel (bukan kode): legenda IASS kini memuat PS 06:00-18:00 (beres); NEW IASS PM dikoreksi pengguna menjadi 09:00-21:00 (berkas koreksi belum diuji);
+kolom kedua legenda IASS (PP 05:00-17:00, P RDO 20:00-08:00, M RDO 08:00-20:00) berbeda dari kolom pertama dan tidak dipakai aplikasi. Kode CT hanya milik
+kelompok ADM (HESTIN M) sehingga tak berpengaruh. Jam IASS PP berubah menjadi 10:00-22:00 (otomatis mengikuti Excel).
+
 ## PDF dan WhatsApp Laporan Personel dinas Malam: keterangan hari pada Jam Dinas — SELESAI 27 Des 2026
 `personel-pdf.js`, `laporan-personel.html` (cache sw v25). Personel dinas Malam bertanda "masuk esok, sebelum 08:00" diberi keterangan
 "masuk <tgl+1>" (mis. "masuk 3 Nov"), dan yang bertanda "pulang HH:MM" (dinas pagi pulang lewat 20:00) diberi "masuk <tgl>" (mis.

@@ -12,7 +12,7 @@
   const rapikan = (s) => String(s == null ? '' : s).trim().replace(/\s+/g, ' ');
   // T2: satu orang bisa tertulis dengan ejaan berbeda di laporan lama. Rekap/Beranda menyatukan lewat tabel alias ini
   // (kunci = ejaan lama HURUF BESAR, nilai = ejaan baku sesuai Jadwal Dinas). Data laporan tidak diubah.
-  const ALIAS_NAMA = { 'HIKMAH N': 'HIKMAH NURZAMAN', 'ROZZAQ': 'M ROZZAQ', 'ROZAK': 'M ROZZAQ', 'PIPID FIDCKY BAFRI SADA': 'PIPID FIDCKY BAFRI S' };
+  const ALIAS_NAMA = { 'ROZZAQ': 'M ROZZAQ', 'ROZAK': 'M ROZZAQ', 'PIPID FIDCKY BAFRI SADA': 'PIPID FIDCKY BAFRI S' };
   const namaKanon = (s) => { const r = rapikan(s); return ALIAS_NAMA[r.toUpperCase()] || r; };
   const kunciNama = (s) => namaKanon(s).toUpperCase();
   const reguKey = (s) => { const m = String(s || '').trim().match(/^([A-Za-z])/); return m ? m[1].toUpperCase() : '?'; };

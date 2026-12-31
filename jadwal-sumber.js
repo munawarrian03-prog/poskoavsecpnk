@@ -24,7 +24,7 @@
   const ns = {};
   const norm = (s) => String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
   const kunciGrup = (g) => norm(g).toUpperCase().replace(/\s+/g, '');
-  const GRUP_DIABAIKAN = ['ADM', 'ADMPASID'];
+  const GRUP_DIABAIKAN = ['ADM', 'ADMPASID', 'ADMPAS'];   // Excel Januari 2027 menulis "ADM PAS" (tanpa "ID")
   const diabaikan = (g) => GRUP_DIABAIKAN.includes(kunciGrup(g));
   const isRdo = (unit, g) => /IASS/i.test(unit.nama) && !/NEW/i.test(unit.nama) && kunciGrup(g) === 'LALIN';
 
