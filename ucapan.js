@@ -11,7 +11,7 @@
     {
       tanggal: '2027-01-01',
       judul: 'Selamat Tahun Baru 2027',
-      pesan: 'Terima kasih atas dedikasi dan kerja sama seluruh personel AVSEC Bandara Supadio sepanjang tahun lalu. Semoga tahun 2027 membawa kesehatan, keselamatan, dan kelancaran dalam setiap tugas.'
+      pesan: 'Setahun penuh kita lewati bersama, dari shift pagi sampai malam, dengan kekompakan yang membuat setiap tugas berjalan lancar. Mari melangkah ke tahun 2027 dengan semangat baru, tetap kompak, saling menjaga, dan semoga kita semua selalu sehat dan selamat dalam bertugas.'
     }
   ];
   const pad = (n) => String(n).padStart(2, '0');
