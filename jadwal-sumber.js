@@ -37,6 +37,10 @@
     'NEW IASS|PP': 'iass_ojt', 'NEW IASS|PS': 'iass_ojt1', 'NEW IASS|PM': 'iass_ojt2'
   };
   ns.PADANAN_AWAL = PADANAN_AWAL;
+  // Kelompok LALIN (RDO): nama kode RDO ditentukan dari JAM di legenda, bukan dari huruf kodenya. Excel Januari 2027 memakai
+  // "M RDO = 08:00-20:00" dan "P RDO = 20:00-08:00"; tanpa ini kategori berjam pagi bernama "IASS RDO MALAM" dan sebaliknya.
+  // Jam mulai sebelum 12:00 -> "P RDO" (kategori RDO PAGI), selain itu -> "M RDO" (RDO MALAM).
+  const kodeRdoDariJam = (e) => Object.assign({}, e, { kode: (e.mulai && e.mulai < '12:00') ? 'P RDO' : 'M RDO' });
 
   function aliasNama(n) {
     const t = norm(n);
@@ -77,7 +81,7 @@
           if (!aktif.has(key)) aktif.set(key, { nama, jabatan: norm(o.jabatan), unit: u.nama, grup: norm(g.nama) || '', rdo });
           Object.entries(kodeCount).forEach(([k, n]) => {
             let e = peta[k];
-            if (rdo && peta[k + ' RDO']) e = peta[k + ' RDO'];
+            if (rdo && peta[k + ' RDO']) e = kodeRdoDariJam(peta[k + ' RDO']);
             if (!e) { const t = `${u.nama}|${k}`; (tak[t] ||= { unit: u.nama, kode: k, n: 0 }).n += n; return; }
             if (!e.mulai) return;   // LIBUR dan kode tanpa jam tidak membentuk kategori
             const kunci = `${u.nama}|${e.kode}`;
@@ -183,7 +187,7 @@
           Object.entries(o.jadwal || {}).forEach(([iso, kode]) => {
             const day = hari[iso]; if (!day) return;
             const k = String(kode).toUpperCase();
-            let e = peta[k]; if (rdo && peta[k + ' RDO']) e = peta[k + ' RDO'];
+            let e = peta[k]; if (rdo && peta[k + ' RDO']) e = kodeRdoDariJam(peta[k + ' RDO']);
             if (!e || !e.mulai) return;
             day[shiftDari(e.mulai)].push({ s: tipe, u: u.nama, kunci: `${u.nama}|${e.kode}`, g: norm(g.nama), n: aliasNama(o.nama), j: norm(o.jabatan), k, m: e.mulai, e: e.selesai, rdo });
           });

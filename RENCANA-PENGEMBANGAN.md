@@ -12,6 +12,13 @@ dikerjakan, sudah ada jejak diskusi & keputusannya di sini.
 
 ---
 
+## Kategori RDO (LALIN) dinamai dari jam, bukan huruf kode — SELESAI 1 Jan 2027
+Excel Januari 2027 (berkas ke-3) memutar kode LALIN dan membalik legenda: "P RDO = 20:00-08:00" dan "M RDO = 08:00-20:00" (dipastikan pengguna: Excel sudah benar).
+Aplikasi menempatkan shift dari jam (benar), tetapi nama kategori dari huruf kode, sehingga tampil "IASS RDO MALAM 08:00-20:00" di Dinas Pagi dan "IASS RDO PAGI 20:00-08:00"
+di Dinas Malam. Perbaikan (`jadwal-sumber.js`, cache sw v33): kode RDO dinormalkan dari jam mulai (<12:00 = "P RDO" -> IASS RDO PAGI; selain itu "M RDO" -> IASS RDO MALAM).
+Uji: Januari 1 Jan Pagi "IASS RDO PAGI 08:00-20:00", Malam "IASS RDO MALAM 20:00-08:00"; berkas Januari sebelumnya (P RDO 07:00-19:00) tetap seperti semula; tidak ada
+kategori baru/jam beda pada pembanding kategori.js. Label harian di Jadwal Dinas tetap memakai huruf kode Excel (mis. "RDO · M").
+
 ## Pop up ucapan Tahun Baru 2027 dan perbaikan tanggal "Shift Sebelumnya" — SELESAI 31 Des 2026
 - `ucapan.js` (baru, dimuat di `index.html`; cache sw v30): pop up "Selamat Tahun Baru 2027" di Beranda pada **1 Januari 2027** (tanggal perangkat), **setiap kali** pengguna
   selesai mengetik password dan masuk (penanda `avsUcapanBaru` di sessionStorage dari akses.js; cache sw v31); muat ulang tanpa login baru tidak memunculkannya lagi;
